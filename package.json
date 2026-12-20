@@ -1,0 +1,38 @@
+{
+  "name": "dawr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dawr - real-time queue and service operations platform",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "db:init": "tsx scripts/db-init.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "ws": "node ws/server.mjs",
+    "test:load": "node tests/load-200.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "db:local": "node scripts/pglite-server.mjs",
+    "test:unit": "tsx tests/engine.test.mjs"
+  },
+  "dependencies": {
+    "next": "^15.5.31",
+    "pg": "^8.13.1",
+    "qrcode": "^1.5.4",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.7",
+    "@types/pg": "^8.11.10",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.0.7",
+    "@types/react-dom": "^19.0.3",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4"
+  }
+}
