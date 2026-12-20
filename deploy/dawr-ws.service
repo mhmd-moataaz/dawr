@@ -1,0 +1,19 @@
+[Unit]
+Description=Dawr realtime gateway (WebSocket)
+After=network-online.target
+
+[Service]
+Type=simple
+User=dawr
+WorkingDirectory=/srv/dawr
+EnvironmentFile=/etc/dawr/dawr.env
+ExecStart=/usr/bin/node ws/server.mjs
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
