@@ -15,6 +15,16 @@ PASS: 200 requests, 0 duplicate ticket numbers
 
 نفس الاختبار بـNode (`tests/load-200.mjs`) على ٢٠٠ طلب: `uniqueCodes 200 | uniqueNumbers 200 | duplicates 0`.
 
+وأهم قياس: نفس الـ٢٠٠ طلب على Postgres مُدار (Neon) بعد دمج إنشاء التذكرة في جملة SQL واحدة
+(رحلة شبكة واحدة بدل خمس):
+
+```
+requests 200 | ok 200 | errors 0 | uniqueCodes 200 | uniqueNumbers 200 | duplicates 0
+wallMs 1567 | p50 1209ms | p95 1500ms | p99 1517ms
+```
+
+قبل التحسين كان ١٤٦ طلب بيفشلوا والـp95 ٣٢ ثانية — الفرق كله كان في عدد الرحلات.
+
 ## 2) EXPLAIN على ١٠٠ ألف تذكرة
 
 ```

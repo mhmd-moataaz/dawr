@@ -67,49 +67,57 @@ export type CreateTicketInput = {
   actor?: string | null
 }
 
-/** Issue a ticket. Numbers come from an atomic per-service counter, never from a read-then-write. */
+/**
+ * Issue a ticket in ONE round trip.
+ *
+ * The CTE chain reads the service, resolves the Cairo business day, takes the
+ * next number from the atomic dispenser, inserts the ticket and writes the
+ * audit event, all in a single statement, so it is atomic without an explicit
+ * BEGIN/COMMIT. One round trip matters: against a managed Postgres every extra
+ * statement costs a network hop under load.
+ */
 export async function createTicket(input: CreateTicketInput): Promise<Ticket> {
-  return withTx(async (c) => {
-    const svc = (
-      await c.query(
-        'select s.id, s.branch_id, s.code as service_code, s.name, b.timezone from services s join branches b on b.id = s.branch_id where s.id = $1 and s.is_active',
-        [input.serviceId]
-      )
-    ).rows[0]
-    if (!svc) throw new HttpError(404, 'service not found')
-
-    const day = (await c.query('select dawr_business_date($1) as d', [svc.timezone])).rows[0].d
-    const number = (await c.query('select dawr_next_number($1,$2) as n', [svc.id, day])).rows[0].n
-    const code = svc.service_code + '-' + String(number).padStart(3, '0')
-    const priority = Math.max(0, Math.min(60, input.priority ?? 0))
-
-    const t = await c.query(
-      'insert into tickets (branch_id, service_id, business_date, number, code, token, priority, priority_reason, source, guest_name, phone, user_id, parent_ticket_id, note) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning *',
-      [
-        svc.branch_id,
-        svc.id,
-        day,
-        number,
-        code,
-        randomToken(),
-        priority,
-        input.priorityReason ?? null,
-        input.source ?? 'MOBILE',
-        input.name ?? null,
-        input.phone ?? null,
-        input.userId ?? null,
-        input.parentTicketId ?? null,
-        input.note ?? null
-      ]
-    )
-    const ticket = t.rows[0] as Ticket
-    await event(c, ticket.id, ticket.branch_id, 'created', input.actor ?? input.name ?? null, {
-      source: ticket.source,
+  const priority = Math.max(0, Math.min(60, input.priority ?? 0))
+  const rows = await q<Ticket>(
+    `with svc as (
+       select s.id, s.branch_id, s.code as service_code, s.name, b.timezone
+         from services s join branches b on b.id = s.branch_id
+        where s.id = $1 and s.is_active
+     ),
+     day as (select (now() at time zone (select timezone from svc))::date as d),
+     num as (select dawr_next_number((select id from svc), (select d from day)) as n),
+     ins as (
+       insert into tickets
+         (branch_id, service_id, business_date, number, code, token, priority, priority_reason,
+          source, guest_name, phone, user_id, parent_ticket_id, note)
+       select svc.branch_id, svc.id, day.d, num.n,
+              svc.service_code || '-' || lpad(num.n::text, 3, '0'), $2, $3, $4, $5, $6, $7, $8, $9, $10
+         from svc, day, num
+       returning *
+     ),
+     ev as (
+       insert into ticket_events (ticket_id, branch_id, type, actor, payload)
+       select ins.id, ins.branch_id, 'created', $11,
+              jsonb_build_object('source', ins.source, 'priority', ins.priority)
+         from ins
+     )
+     select * from ins`,
+    [
+      input.serviceId,
+      randomToken(),
       priority,
-      service: svc.name
-    })
-    return ticket
-  })
+      input.priorityReason ?? null,
+      input.source ?? 'MOBILE',
+      input.name ?? null,
+      input.phone ?? null,
+      input.userId ?? null,
+      input.parentTicketId ?? null,
+      input.note ?? null,
+      input.actor ?? input.name ?? null
+    ]
+  )
+  if (!rows.length) throw new HttpError(404, 'service not found')
+  return rows[0]
 }
 
 export async function ticketByToken(token: string) {
