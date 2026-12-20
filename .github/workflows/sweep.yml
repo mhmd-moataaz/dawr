@@ -1,0 +1,13 @@
+name: dawr-watchdog
+on:
+  schedule:
+    - cron: '*/2 * * * *'
+  workflow_dispatch:
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: sweep stale counters
+        run: |
+          curl -fsS -X POST "${{ secrets.DAWR_URL }}/api/cron/sweep" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
