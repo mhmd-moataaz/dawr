@@ -54,7 +54,7 @@ async function main() {
   for (const c of counters) {
     const row = (
       await client.query(
-        "insert into counters (branch_id, name, code, status) values ($1,$2,$3,'ONLINE') on conflict (branch_id, code) do update set name = excluded.name returning id",
+        "insert into counters (branch_id, name, code, status, last_heartbeat_at) values ($1,$2,$3,'ONLINE', now()) on conflict (branch_id, code) do update set name = excluded.name, status = 'ONLINE', current_ticket_id = null, last_heartbeat_at = now() returning id",
         [branch, c.name, c.code]
       )
     ).rows[0]
