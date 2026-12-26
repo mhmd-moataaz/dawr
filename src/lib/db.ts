@@ -9,10 +9,10 @@ export const pool =
   globalForDb.__dawrPool ??
   new Pool({
     connectionString: url,
-    max: Number(process.env.PG_POOL_MAX ?? 5),
+    max: Number(process.env.PG_POOL_MAX ?? 20),
     ssl: remote ? { rejectUnauthorized: false } : undefined,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 10000
+    idleTimeoutMillis: 20000,
+    connectionTimeoutMillis: 30000
   })
 
 if (process.env.NODE_ENV !== 'production') globalForDb.__dawrPool = pool
