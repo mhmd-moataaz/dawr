@@ -112,8 +112,15 @@ export default function DisplayPage() {
               </div>
 
               <div className="center" style={{ padding: '18px 0 6px' }}>
-                <div className="ticket-code" style={{ fontSize: 'clamp(64px,9vw,120px)', color: c.current ? 'var(--brand)' : 'rgba(255,255,255,0.16)' }}>
-                  {c.current?.code ?? '—'}
+                <div
+                  className="ticket-code"
+                  style={
+                    c.current
+                      ? { fontSize: 'clamp(64px,9vw,120px)', color: 'var(--brand)' }
+                      : { fontSize: 'clamp(22px,2.4vw,30px)', color: 'rgba(255,255,255,0.28)', letterSpacing: 1 }
+                  }
+                >
+                  {c.current?.code ?? 'لا يوجد نداء'}
                 </div>
                 <div className="small muted" style={{ marginTop: 6 }}>
                   {c.current?.status === 'SERVING' ? 'جاري الخدمة' : c.current ? 'تم النداء' : 'مستني التذكرة الجاية'}
