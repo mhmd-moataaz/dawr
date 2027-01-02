@@ -244,3 +244,33 @@ label { font-size: 13px; color: var(--muted); font-weight: 600; }
 .center { text-align: center; }
 .hide-sm { display: initial; }
 @media (max-width: 720px) { .hide-sm { display: none; } }
+
+/* ---------- motion polish ---------- */
+.shine {
+  background: linear-gradient(100deg, var(--brand) 0%, var(--brand-2) 35%, var(--accent) 50%, var(--brand-2) 65%, var(--brand) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 7s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes shine {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.spotlight {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tilt { transform-style: preserve-3d; will-change: transform; }
+.kpi .v { display: inline-flex; align-items: baseline; gap: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shine { animation: none; }
+  .fade-up, .pop, .flash { animation: none !important; }
+}

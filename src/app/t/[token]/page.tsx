@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { Shell } from '@/components/Shell'
 import { fmtClock, fmtDuration } from '@/lib/useLive'
+import { TicketNumber } from '@/components/TicketNumber'
 
 const STATUS: Record<string, { label: string; chip: string; hint: string }> = {
   WAITING: { label: 'في الانتظار', chip: 'chip', hint: 'خليك قريب، هناديك على الشاشة.' },
@@ -88,7 +89,7 @@ export default function TicketPage() {
           </div>
           <div className="center" style={{ marginTop: 22 }}>
             <div className="ticket-code grad" style={{ fontSize: 'clamp(72px,12vw,120px)' }}>
-              {t.code}
+              <TicketNumber code={t.code} />
             </div>
             <div className="muted" style={{ marginTop: 6 }}>
               {view.service.name}

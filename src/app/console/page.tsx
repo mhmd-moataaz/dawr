@@ -4,6 +4,9 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Shell } from '@/components/Shell'
 import { fmtClock, useLive } from '@/lib/useLive'
+import { AnimatePresence, motion } from 'motion/react'
+import { spring } from '@/lib/motion'
+import { TicketNumber } from '@/components/TicketNumber'
 
 type Counter = { id: number; name: string; code: string; status: string; service_ids: number[] }
 
@@ -150,7 +153,11 @@ export default function ConsolePage() {
           <div className="center" style={{ padding: '26px 0 10px' }}>
             <div className="small muted">التذكرة الحالية</div>
             <div className="ticket-code" style={{ fontSize: 'clamp(64px,10vw,120px)', color: current ? 'var(--brand)' : 'rgba(255,255,255,0.15)' }}>
-              {current?.code ?? '—'}
+              {current ? (
+                <TicketNumber code={current.code} />
+              ) : (
+                '—'
+              )}
             </div>
             <div className="small muted">
               {current ? (current.status === 'SERVING' ? 'جاري الخدمة' : 'تم النداء — مستني يبدأ') : 'مفيش تذكرة مفتوحة'}
@@ -233,16 +240,26 @@ export default function ConsolePage() {
               {queue.length} تذكرة في انتظار خدماتك
             </div>
             <div className="scroll" style={{ maxHeight: 340 }}>
+              <AnimatePresence initial={false}>
               {queue.slice(0, 12).map((t, i) => (
-                <div key={t.code} className="list-row">
+                <motion.div
+                  key={t.code}
+                  layout
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 12 }}
+                  transition={spring}
+                  className="list-row"
+                >
                   <span className="row" style={{ gap: 8 }}>
                     <span className="dim mono small">{i + 1}</span>
                     <span className="mono">{t.code}</span>
                     {t.priority > 0 && <span className="chip chip-warn small">أولوية</span>}
                   </span>
                   <span className="small dim">{Math.floor(t.wait_seconds / 60)} د</span>
-                </div>
+                </motion.div>
               ))}
+              </AnimatePresence>
               {!queue.length && <p className="small">الطابور فاضي.</p>}
             </div>
           </div>
