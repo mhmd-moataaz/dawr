@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { useLive } from '@/lib/useLive'
+import { TicketNumber } from '@/components/TicketNumber'
 
 type Issued = { code: string; number: number; token: string; service: string }
 
@@ -69,7 +70,7 @@ export default function KioskPage() {
           <span className={mode === 'ws' ? 'chip chip-ok' : 'chip'}>
             <span className={mode === 'ws' ? 'dot dot-ok' : 'dot dot-warn'} /> {mode === 'ws' ? 'مباشر' : 'تحديث دوري'}
           </span>
-          <span className="mono" style={{ fontSize: 20 }}>
+          <span className="mono" style={{ fontSize: 20 }} suppressHydrationWarning>
             {now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
           </span>
         </div>
@@ -123,7 +124,7 @@ export default function KioskPage() {
         <div className="card card-pad pop" style={{ marginTop: 10, textAlign: 'center', padding: '38px 26px' }}>
           <div className="chip chip-ok">تذكرة صالحة · {issued.service}</div>
           <div className="ticket-code" style={{ fontSize: 'clamp(80px,16vw,190px)', margin: '10px 0 4px' }}>
-            {issued.code}
+            <TicketNumber code={issued.code} />
           </div>
           <p style={{ fontSize: 18 }}>دورك اتحجز. تابع الشاشة أو امسح الـQR من موبايلك.</p>
           <div className="row" style={{ justifyContent: 'center', marginTop: 22, gap: 26, flexWrap: 'wrap' }}>

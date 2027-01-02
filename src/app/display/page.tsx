@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useLive } from '@/lib/useLive'
+import { TicketNumber } from '@/components/TicketNumber'
 
 function speak(text: string) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
@@ -90,7 +91,7 @@ export default function DisplayPage() {
           <span className={mode === 'ws' ? 'chip chip-ok' : 'chip'}>
             <span className={mode === 'ws' ? 'dot dot-ok' : 'dot dot-warn'} /> {mode === 'ws' ? 'WebSocket' : 'Polling'}
           </span>
-          <div className="mono" style={{ fontSize: 30, fontWeight: 700 }}>
+          <div className="mono" style={{ fontSize: 30, fontWeight: 700 }} suppressHydrationWarning>
             {now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
           </div>
         </div>
@@ -116,14 +117,20 @@ export default function DisplayPage() {
                   className="ticket-code"
                   style={
                     c.current
-                      ? { fontSize: 'clamp(64px,9vw,120px)', color: 'var(--brand)' }
+                      ? { fontSize: 'clamp(44px,6.2vw,88px)', color: 'var(--brand)', maxWidth: '100%' }
                       : { fontSize: 'clamp(22px,2.4vw,30px)', color: 'rgba(255,255,255,0.28)', letterSpacing: 1 }
                   }
                 >
-                  {c.current?.code ?? 'لا يوجد نداء'}
+                  {c.current ? (
+                    <TicketNumber code={c.current.code} />
+                  ) : (
+                    <span style={{ color: 'rgba(255,255,255,0.22)', fontSize: 'clamp(40px,5vw,64px)' }}>
+                      {c.next[0]?.code ?? '—'}
+                    </span>
+                  )}
                 </div>
                 <div className="small muted" style={{ marginTop: 6 }}>
-                  {c.current?.status === 'SERVING' ? 'جاري الخدمة' : c.current ? 'تم النداء' : 'مستني التذكرة الجاية'}
+                  {c.current?.status === 'SERVING' ? 'جاري الخدمة' : c.current ? 'تم النداء' : 'التالي في الطابور'}
                 </div>
               </div>
 
